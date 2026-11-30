@@ -1,0 +1,41 @@
+DANH SÁCH TÌNH HUỐNG KIỂM THỬ
+
+TC01 – Đăng nhập hợp lệ
+Đầu vào: tài khoản hợp lệ trong data/accounts.txt.
+Mong đợi: đăng nhập thành công và hiển thị đúng giao diện theo vai trò.
+
+TC02 – Đăng ký môn còn chỗ, không trùng lịch
+Đầu vào: mã môn tồn tại, còn sĩ số, chưa đăng ký, tổng tín chỉ không vượt giới hạn.
+Mong đợi: thêm môn vào phiếu đăng ký, tăng sĩ số và thông báo thành công.
+
+TC03 – Đăng ký môn đã đủ sĩ số
+Đầu vào: mã môn có enrolled >= maxStudents.
+Mong đợi: từ chối, thông báo môn đã đủ số lượng, dữ liệu không đổi.
+
+TC04 – Đăng ký môn bị trùng lịch
+Đầu vào: môn mới có ngày học chung và khoảng tiết giao với môn đã đăng ký.
+Mong đợi: từ chối, thông báo trùng lịch.
+
+TC05 – Vượt giới hạn tín chỉ
+Đầu vào: đăng ký môn làm tổng tín chỉ lớn hơn maxCredits.
+Mong đợi: từ chối, thông báo vượt giới hạn.
+
+TC06 – Hủy môn chưa đăng ký
+Đầu vào: mã môn chưa có trong Registration.
+Mong đợi: từ chối, không thay đổi sĩ số.
+
+TC07 – Lưu và khôi phục dữ liệu
+Đầu vào: đăng ký hoặc hủy một môn, tắt và khởi động lại ứng dụng.
+Mong đợi: trạng thái được khôi phục từ data/system.dat.
+
+Lưu ý: điền cột Kết quả thực tế và ảnh chụp sau khi chạy kiểm thử trên máy nhóm.
+
+
+HOC PHI VA KHU VUC THANH TOAN
+- Admin them mon voi hoc phi rieng; kiem tra hoc phi duoc luu va hien thi.
+- Admin bo trong hoc phi; he thong tu tinh 350.000 VND x so tin chi.
+- Admin cap nhat hoc phi mon; sinh vien thay doi so tien tren trang hoc phi.
+- Sinh vien dang ky them/huy mon; tong hoc phi cap nhat theo danh sach dang ky.
+- Sinh vien mo muc "Hoc phi & thanh toan"; kiem tra chi tiet tung mon va tong cong.
+- Kiem tra trang thai hien "Chua ghi nhan thanh toan"; khong duoc xem day la giao dich ngan hang that.
+- Mo database/course_registration.sql tren MySQL 8.0; kiem tra cac bang va view v_student_tuition.

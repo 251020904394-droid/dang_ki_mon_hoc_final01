@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng ký học</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div id="content">
+ <div class="reg-grid">
+  <aside>
+   <div class="card profile">
+     <div class="avatar">👤</div><h3 id="pName"></h3><div class="id" id="pId"></div>
+     <ul class="stats">
+       <li><span>Số tín chỉ đã đăng ký:</span><b id="sTotal"></b></li>
+       <li><span>Số tín chỉ tối đa:</span><b id="sMax"></b></li>
+       <li><span>Số tín chỉ tối thiểu:</span><b id="sMin"></b></li>
+     </ul>
+     <div class="bar"><i id="sBar"></i></div><div class="note" id="sNote"></div>
+   </div>
+   <div class="card filter">
+     <h3>🔽 Bộ lọc tìm kiếm</h3>
+     <label>Giảng viên</label><select id="fLec"><option value="">Tất cả</option></select>
+     <label>Thứ học</label>
+     <select id="fDay"><option value="">Tất cả</option><option value="2">Thứ 2</option><option value="3">Thứ 3</option><option value="4">Thứ 4</option><option value="5">Thứ 5</option><option value="6">Thứ 6</option><option value="7">Thứ 7</option><option value="8">Chủ nhật</option></select>
+     <label class="chk"><input type="checkbox" id="fHide"> Ẩn môn trùng lịch</label>
+     <button class="btn" style="width:100%" id="fBtn">🔍 Tìm kiếm</button>
+   </div>
+  </aside>
+  <section>
+   <div class="card row"><label>Chương trình đào tạo</label><span class="pill" id="program"></span></div>
+   <div class="card row"><label>Học phần</label><input id="q" placeholder="Tìm kiếm học phần (mã hoặc tên)"></div>
+   <h3 class="sec">Lớp học phần đang mở</h3>
+   <div class="cards" id="list"></div>
+   <h3 class="sec">Lớp học phần đã đăng ký (xem và hủy)</h3>
+   <div class="card"><div class="table-wrap"><table>
+     <thead><tr><th>Mã</th><th>Tên lớp học phần</th><th>TC</th><th>Học phí</th><th>Lịch học</th><th></th></tr></thead><tbody id="mine"></tbody></table></div></div>
+  </section>
+ </div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+let me, all = [];
+boot('register', ['Đăng ký trực tuyến', 'Đăng ký học'], async m => {
+  me = m;
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) $('#q').value = q;
+  await load(true);
+  ['q', 'fLec', 'fDay', 'fHide'].forEach(id => $('#' + id).addEventListener('input', render));
+  $('#fBtn').onclick = render;
+});
+
+async function load(first) {
+  me = await api('/api/me');
+  all = (await api('/api/courses')).courses;
+  $('#pName').textContent = me.name; $('#pId').textContent = 'Mã số: ' + me.id;
+  $('#program').textContent = 'Đại học Chính quy - ' + me.major;
+  $('#sTotal').textContent = me.total; $('#sMax').textContent = me.maxCredits; $('#sMin').textContent = me.minCredits;
+  $('#sBar').style.width = Math.min(100, Math.round(me.total / me.maxCredits * 100)) + '%';
+  $('#sNote').textContent = me.status; $('#sNote').className = 'note ' + (me.meetsMin ? 'ok' : 'warn');
+  if (first) {
+    [...new Set(all.map(c => c.lecturer))].sort().forEach(l => $('#fLec').insertAdjacentHTML('beforeend', `<option>${esc(l)}</option>`));
+  }
+  render();
+}
+
+const clash = c => me.courses.find(r => r.code !== c.code && overlaps(r, c));
+
+function render() {
+  const q = $('#q').value.trim().toLowerCase(), lec = $('#fLec').value, day = +$('#fDay').value, hide = $('#fHide').checked;
+  const list = all.filter(c =>
+    (!q || c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)) &&
+    (!lec || c.lecturer === lec) && (!day || c.days.includes(day)) &&
+    (!hide || c.registered || !clash(c)));
+  $('#list').innerHTML = list.length ? list.map(c => {
+    const k = clash(c);
+    const btn = c.registered ? '<button class="btn sm gray" disabled>Đã đăng ký</button>'
+      : c.full ? '<button class="btn sm gray" disabled>Hết chỗ</button>'
+      : `<button class="btn sm" onclick="act('register','${c.code}')">Đăng ký</button>`;
+    return `<div class="course"><div class="head" style="background:${colorFor(c.code, all)}">${esc(c.name)}<br><small>${esc(c.code)}</small></div>
+      <div class="body"><div><span>${esc(c.type)}</span> &nbsp; ${esc(c.startDate)}${c.endDate ? ' - ' + esc(c.endDate) : ''}</div>
+      <div><span>Lịch:</span> ${esc(c.schedule)}</div><div><span>Giảng viên:</span> ${esc(c.lecturer)}</div>
+      <div><span>Sĩ số:</span> ${c.enrolled}/${c.max}</div>
+      ${k && !c.registered ? `<div><span class="tag err">Trùng lịch với ${esc(k.code)}</span></div>` : ''}</div>
+      <div class="foot"><span class="tc">${c.credits} TC · ${Number(c.tuitionFee).toLocaleString('vi-VN')} đ</span>${btn}</div></div>`;
+  }).join('') : '<div class="card empty" style="grid-column:1/-1">Không có lớp học phần phù hợp.</div>';
+  $('#mine').innerHTML = me.courses.length ? me.courses.map(c =>
+    `<tr><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td>${c.credits}</td><td>${Number(c.tuitionFee).toLocaleString('vi-VN')} đ</td><td>${esc(c.schedule)}</td>
+     <td><button class="btn sm red" onclick="act('cancel','${c.code}')">Hủy</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty">Bạn chưa đăng ký lớp học phần nào.</td></tr>';
+}
+
+async function act(kind, code) {
+  const r = await api('/api/' + kind, { code });
+  toast(r.ok, r.message);
+  await load(false);
+}
+</script></body></html>

@@ -1,0 +1,4 @@
+# mã SV|họ tên|lớp|ngành|số TC tối đa|số TC tối thiểu
+SV001|Nguyễn Văn An|CNTT-K19|Công nghệ thông tin|16|8
+SV002|Trần Thị Bình|CNTT-K19|Công nghệ thông tin|16|8
+SV003|Lê Văn Cường|CNTT-K19|Công nghệ thông tin|16|8

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học phí và thanh toán</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div id="content">
+  <div class="card">
+    <h2>Học phí học kỳ</h2>
+    <p class="muted">Học phí được tính theo từng lớp học phần đã đăng ký. Số tiền hiển thị là khoản cần thanh toán theo dữ liệu học phí của môn.</p>
+    <div class="stats3">
+      <div class="stat"><small>Số môn đã đăng ký</small><b id="courseCount">0</b></div>
+      <div class="stat"><small>Tổng tín chỉ</small><b id="creditCount">0</b></div>
+      <div class="stat"><small>Tổng học phí</small><b id="totalFee">0 đ</b></div>
+    </div>
+  </div>
+  <h3 class="sec">Chi tiết học phí</h3>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>STT</th><th>Mã môn</th><th>Tên môn học</th><th>Số TC</th><th>Học phí</th></tr></thead>
+    <tbody id="feeRows"></tbody>
+    <tfoot><tr><th colspan="4">Tổng cộng</th><th id="feeSum">0 đ</th></tr></tfoot>
+  </table></div></div>
+  <h3 class="sec">Khu vực thanh toán</h3>
+  <div class="two">
+    <div class="card">
+      <h3>Thông tin hóa đơn</h3>
+      <p><b>Mã hóa đơn:</b> <span id="invoiceId">Đang tải...</span></p>
+      <p><b>Mã sinh viên:</b> <span id="transferContent"></span></p>
+      <p><b>Số tiền cần thanh toán:</b> <strong id="paymentAmount"></strong></p>
+      <label for="paymentMethod"><b>Phương thức thanh toán</b></label>
+      <select id="paymentMethod" class="field" style="width:100%;margin:8px 0 14px">
+        <option value="BANK_TRANSFER">Chuyển khoản ngân hàng (mô phỏng)</option>
+        <option value="CASH">Tiền mặt tại trường (mô phỏng)</option>
+        <option value="CARD">Thẻ ngân hàng (mô phỏng)</option>
+        <option value="E_WALLET">Ví điện tử (mô phỏng)</option>
+      </select>
+      <button class="btn" id="payButton" type="button">Xác nhận thanh toán</button>
+      <p class="muted" style="margin-top:12px">Đây là giao dịch mô phỏng: hệ thống ghi hóa đơn và giao dịch vào MySQL/TiDB, không trừ tiền từ tài khoản ngân hàng.</p>
+    </div>
+    <div class="card">
+      <h3>Trạng thái hóa đơn</h3>
+      <p id="invoiceStatus"><span class="tag warn">Đang tải...</span></p>
+      <p class="muted">Sau khi xác nhận, trạng thái hóa đơn được cập nhật thành Đã thanh toán và lưu mã giao dịch vào cơ sở dữ liệu.</p>
+      <a class="btn secondary" href="/register.html">Quay lại đăng ký môn</a>
+    </div>
+  </div>
+  <h3 class="sec">Lịch sử hóa đơn và thanh toán</h3>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>Mã HĐ</th><th>Ngày tạo</th><th>Số tiền</th><th>Trạng thái</th><th>Phương thức</th><th>Mã giao dịch</th></tr></thead>
+    <tbody id="historyRows"><tr><td colspan="6" class="empty">Đang tải dữ liệu...</td></tr></tbody>
+  </table></div></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+let currentInvoiceId = 0;
+const money = value => Number(value || 0).toLocaleString('vi-VN') + ' đ';
+const statusLabel = status => status === 'PAID' ? '<span class="tag ok">Đã thanh toán</span>' : '<span class="tag warn">Chưa thanh toán</span>';
+async function loadPaymentData() {
+  const data = await api('/api/payment-data');
+  if (!data.ok) { toast(false, data.message || 'Không tải được dữ liệu thanh toán.'); return; }
+  currentInvoiceId = Number(data.invoiceId);
+  $('#invoiceId').textContent = currentInvoiceId;
+  $('#paymentAmount').textContent = money(data.total);
+  $('#invoiceStatus').innerHTML = statusLabel(data.status);
+  $('#payButton').disabled = data.status === 'PAID' || Number(data.total) <= 0;
+  $('#payButton').textContent = data.status === 'PAID' ? 'Hóa đơn đã thanh toán' : 'Xác nhận thanh toán';
+  const history = data.history || [];
+  $('#historyRows').innerHTML = history.length ? history.map(item =>
+    `<tr><td>${item.invoiceId}</td><td>${esc(item.date || '')}</td><td>${money(item.amount)}</td><td>${statusLabel(item.status)}</td><td>${esc(item.method || '-')}</td><td>${esc(item.transactionCode || '-')}</td></tr>`
+  ).join('') : '<tr><td colspan="6" class="empty">Chưa có hóa đơn hoặc giao dịch nào.</td></tr>';
+}
+boot('payment', ['Đăng ký trực tuyến', 'Học phí & thanh toán'], async me => {
+  const courses = me.courses || [];
+  const total = courses.reduce((sum, c) => sum + Number(c.tuitionFee || 0), 0);
+  $('#courseCount').textContent = courses.length;
+  $('#creditCount').textContent = me.total + ' TC';
+  $('#totalFee').textContent = money(total);
+  $('#feeSum').textContent = money(total);
+  $('#transferContent').textContent = me.id;
+  $('#feeRows').innerHTML = courses.length ? courses.map((c, i) =>
+    `<tr><td>${i+1}</td><td>${esc(c.code)}</td><td>${esc(c.name)}</td><td>${c.credits}</td><td>${money(c.tuitionFee)}</td></tr>`
+  ).join('') : '<tr><td colspan="5" class="empty">Bạn chưa đăng ký môn học nào.</td></tr>';
+  await loadPaymentData();
+});
+$('#payButton').addEventListener('click', async () => {
+  if (!currentInvoiceId) return;
+  const button = $('#payButton');
+  button.disabled = true;
+  try {
+    const result = await api('/api/payment-pay', {
+      invoiceId: String(currentInvoiceId),
+      method: $('#paymentMethod').value
+    }, '');
+    if (!result.ok) { toast(false, result.message || 'Thanh toán thất bại.'); button.disabled = false; return; }
+    toast(true, result.message + ' Mã giao dịch: ' + result.transactionCode);
+    await loadPaymentData();
+  } catch (error) {
+    toast(false, 'Không thể kết nối cơ sở dữ liệu: ' + error.message);
+    button.disabled = false;
+  }
+});
+</script></body></html>
