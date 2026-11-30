@@ -1,5 +1,0 @@
-# Tài khoản đăng nhập: tên đăng nhập|mật khẩu|mã sinh viên hoặc ADMIN
-ADMIN01|123@|ADMIN
-SV001|123|SV001
-SV002|123|SV002
-SV003|123|SV003
