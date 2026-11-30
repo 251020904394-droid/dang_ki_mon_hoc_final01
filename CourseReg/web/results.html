@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tra cứu kết quả đăng ký</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div id="content">
+  <div class="card"><div class="stats3">
+    <div class="stat"><small>Số lớp đã đăng ký</small><b id="nCourses"></b></div>
+    <div class="stat"><small>Tổng tín chỉ</small><b id="sTotal"></b></div>
+    <div class="stat"><small>Yêu cầu</small><b id="sRange"></b></div></div>
+    <div class="bar"><i id="sBar"></i></div><div class="note" id="sNote"></div></div>
+  <h3 class="sec">Kết quả đăng ký</h3>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>STT</th><th>Mã</th><th>Tên lớp học phần</th><th>TC</th><th>Giảng viên</th><th>Lịch học</th><th>Thời gian</th><th>Trạng thái</th></tr></thead>
+    <tbody id="rows"></tbody></table></div></div>
+  <a class="btn" href="/register.html">Đăng ký thêm</a>
+</div>
+<script src="/js/app.js"></script>
+<script>
+boot('results', ['Đăng ký trực tuyến', 'Tra cứu kết quả đăng ký'], me => {
+  $('#nCourses').textContent = me.courses.length; $('#sTotal').textContent = me.total + ' TC';
+  $('#sRange').textContent = me.minCredits + ' - ' + me.maxCredits + ' TC';
+  $('#sBar').style.width = Math.min(100, Math.round(me.total / me.maxCredits * 100)) + '%';
+  $('#sNote').textContent = me.status; $('#sNote').className = 'note ' + (me.meetsMin ? 'ok' : 'warn');
+  $('#rows').innerHTML = me.courses.length ? me.courses.map((c, i) =>
+    `<tr><td>${i + 1}</td><td>${esc(c.code)}</td><td><b>${esc(c.name)}</b></td><td>${c.credits}</td><td>${esc(c.lecturer)}</td>
+     <td>${esc(c.schedule)}</td><td>${esc(c.startDate)}${c.endDate ? ' - ' + esc(c.endDate) : ''}</td><td><span class="tag ok">Đăng ký thành công</span></td></tr>`).join('')
+    : '<tr><td colspan="8" class="empty">Bạn chưa đăng ký lớp học phần nào.</td></tr>';
+});
+</script></body></html>
