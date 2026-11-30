@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch học</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div id="content">
+  <div class="card"><div class="table-wrap"><div class="tt" id="grid"></div></div></div>
+  <h3 class="sec">Các môn học đã đăng ký</h3>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th></th><th>Mã</th><th>Tên lớp học phần</th><th>TC</th><th>Giảng viên</th><th>Lịch học</th><th>Thời gian</th></tr></thead>
+    <tbody id="rows"></tbody></table></div></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+boot('timetable', ['Thời khóa biểu', 'Lịch học'], me => {
+  const days = [2, 3, 4, 5, 6, 7, 8];
+  let h = '<div class="h">Tiết</div>' + days.map(d => `<div class="h">${DAY_NAMES[d]}</div>`).join('');
+  for (let p = 1; p <= 12; p++) {
+    h += `<div class="p" style="grid-column:1;grid-row:${p + 1}">${p}</div>`;
+    for (const d of days) h += `<div class="c" style="grid-column:${d};grid-row:${p + 1}"></div>`;
+  }
+  for (const c of me.courses) for (const d of c.days)
+    h += `<div class="blk" style="grid-column:${d};grid-row:${c.start + 1} / span ${c.end - c.start + 1};background:${colorFor(c.code, me.courses)}">
+      <b>${esc(c.name)}</b>${esc(c.code)}<br>${esc(c.lecturer)}</div>`;
+  $('#grid').innerHTML = h;
+  $('#rows').innerHTML = me.courses.length ? me.courses.map(c =>
+    `<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${colorFor(c.code, me.courses)}"></span></td>
+     <td>${esc(c.code)}</td><td><b>${esc(c.name)}</b></td><td>${c.credits}</td><td>${esc(c.lecturer)}</td><td>${esc(c.schedule)}</td>
+     <td>${esc(c.startDate)}${c.endDate ? ' - ' + esc(c.endDate) : ''}</td></tr>`).join('')
+    : '<tr><td colspan="7" class="empty">Chưa có môn nào. Hãy vào Đăng ký học để đăng ký.</td></tr>';
+});
+</script></body></html>

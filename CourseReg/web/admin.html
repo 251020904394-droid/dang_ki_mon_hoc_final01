@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý dữ liệu</title><link rel="stylesheet" href="/css/app.css"></head>
+<body>
+<div id="content">
+  <div class="card">
+    <b>Nơi thêm môn học và sinh viên.</b> Dữ liệu được lưu vào các file trong thư mục <code>data/</code>
+    (<code>courses.txt</code>, <code>students.txt</code>, <code>accounts.txt</code>). Nếu sửa tay các file đó thì bấm
+    <button class="btn sm gray" id="reload">Đọc lại từ file</button>
+  </div>
+
+  <h3 class="sec">Môn học</h3>
+  <div class="two">
+    <div class="card"><h3>Thêm một lớp học phần</h3>
+      <div class="form-grid">
+        <div><label>Mã môn</label><input id="cCode" placeholder="INT105"></div>
+        <div><label>Tên môn</label><input id="cName" placeholder="Trí tuệ nhân tạo"></div>
+        <div><label>Số tín chỉ</label><input id="cCred" type="number" min="1" value="3"></div>
+        <div><label>Giảng viên</label><input id="cLec" placeholder="TS. Nguyễn Văn X"></div>
+        <div><label>Sĩ số tối đa</label><input id="cMax" type="number" min="1" value="40"></div>
+        <div><label>Đã đăng ký sẵn</label><input id="cSeed" type="number" min="0" value="0"></div>
+        <div class="full"><label>Thứ học (chọn một hoặc nhiều)</label>
+          <div class="days">
+            <label><input type="checkbox" value="2">T2</label><label><input type="checkbox" value="3">T3</label><label><input type="checkbox" value="4">T4</label>
+            <label><input type="checkbox" value="5">T5</label><label><input type="checkbox" value="6">T6</label><label><input type="checkbox" value="7">T7</label><label><input type="checkbox" value="8">CN</label>
+          </div></div>
+        <div><label>Tiết bắt đầu (1-12)</label><input id="cStart" type="number" min="1" max="12" value="1"></div>
+        <div><label>Tiết kết thúc (1-12)</label><input id="cEnd" type="number" min="1" max="12" value="3"></div>
+        <div><label>Loại</label><select id="cType"><option>Lý thuyết</option><option>Thực hành</option><option>E-learning</option></select></div>
+        <div></div>
+        <div><label>Ngày bắt đầu</label><input id="cSD" type="date"></div>
+        <div><label>Ngày kết thúc</label><input id="cED" type="date"></div>
+      </div>
+      <p><button class="btn" id="addCourse">Thêm môn</button></p>
+      <div class="errlist" id="cErr"></div>
+    </div>
+    <div class="card"><h3>Nhập nhiều môn cùng lúc (dán hoặc chọn file)</h3>
+      <p class="muted" style="margin-top:0">Mỗi dòng một lớp học phần, các cột ngăn bởi dấu <b>|</b>:</p>
+      <pre class="hint">mã|tên|số TC|giảng viên|sĩ số tối đa|đã đăng ký sẵn|thứ|tiết bắt đầu|tiết kết thúc|loại|ngày bắt đầu|ngày kết thúc
+INT105|Trí tuệ nhân tạo|3|TS. Nguyễn Văn X|40|0|2,4|7|9|Lý thuyết|28/09/2026|06/12/2026</pre>
+      <p class="muted" style="font-size:13px">Thứ: 2-7 là Thứ 2-Thứ 7, 8 là Chủ nhật. Ba cột cuối có thể bỏ trống.</p>
+      <textarea class="code" id="cBulk" placeholder="Dán các dòng vào đây..."></textarea>
+      <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="impCourses">Nhập vào hệ thống</button>
+        <input type="file" id="cFile" accept=".txt,.csv" style="width:auto"></p>
+      <div class="errlist" id="cBulkErr"></div>
+    </div>
+  </div>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>Mã</th><th>Tên</th><th>TC</th><th>Giảng viên</th><th>Sĩ số</th><th>Lịch học</th><th>Loại</th><th>Thời gian</th><th></th></tr></thead>
+    <tbody id="cRows"></tbody></table></div></div>
+
+  <h3 class="sec">Sinh viên</h3>
+  <div class="two">
+    <div class="card"><h3>Thêm sinh viên</h3>
+      <div class="form-grid">
+        <div><label>Mã sinh viên</label><input id="sId" placeholder="SV003"></div>
+        <div><label>Họ tên</label><input id="sName"></div>
+        <div><label>Lớp</label><input id="sClass" placeholder="CNTT-K19"></div>
+        <div><label>Ngành</label><input id="sMajor" value="Công nghệ thông tin"></div>
+        <div><label>Số TC tối thiểu</label><input id="sMin" type="number" min="0" value="8"></div>
+        <div><label>Số TC tối đa</label><input id="sMax" type="number" min="1" value="16"></div>
+      </div>
+      <p><button class="btn" id="addStudent">Thêm sinh viên</button></p><div class="errlist" id="sErr"></div></div>
+    <div class="card"><h3>Nhập nhiều sinh viên</h3>
+      <pre class="hint">mã SV|họ tên|lớp|ngành|số TC tối đa|số TC tối thiểu
+SV003|Lê Văn Cường|CNTT-K19|Công nghệ thông tin|16|8</pre>
+      <textarea class="code" id="sBulk" placeholder="Dán các dòng vào đây..."></textarea>
+      <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="impStudents">Nhập vào hệ thống</button>
+        <input type="file" id="sFile" accept=".txt,.csv" style="width:auto"></p>
+      <div class="errlist" id="sBulkErr"></div>
+      <p class="muted" style="font-size:13px">Khi thêm sinh viên mới, hệ thống tự động tạo tài khoản đăng nhập mặc định: <code>mã SV</code> / mật khẩu <code>123</code>.</p>
+    </div>
+  </div>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>Mã</th><th>Họ tên</th><th>Lớp</th><th>Ngành</th><th>TC tối thiểu</th><th>TC tối đa</th><th>TC đã đăng ký</th><th></th></tr></thead>
+    <tbody id="sRows"></tbody></table></div></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+const clean = s => String(s).replace(/\|/g, '/').replace(/[\r\n]/g, ' ').trim();
+const dmy = v => v ? v.split('-').reverse().join('/') : '';
+
+boot('admin', ['Quản lý dữ liệu'], refresh, { adminOnly: true });
+
+async function refresh() {
+  const c = (await api('/api/admin/courses')).courses, s = (await api('/api/admin/students')).students;
+  $('#cRows').innerHTML = c.length ? c.map(x => `<tr><td>${esc(x.code)}</td><td><b>${esc(x.name)}</b></td><td>${x.credits}</td><td>${esc(x.lecturer)}</td>
+    <td>${x.enrolled}/${x.max}</td><td>${esc(x.schedule)}</td><td>${esc(x.type)}</td><td>${esc(x.startDate)}${x.endDate ? ' - ' + esc(x.endDate) : ''}</td>
+    <td><button class="btn sm red" onclick="delCourse('${x.code}')">Xóa</button></td></tr>`).join('')
+    : '<tr><td colspan="9" class="empty">Chưa có môn học nào.</td></tr>';
+  $('#sRows').innerHTML = s.length ? s.map(x => `<tr><td>${esc(x.id)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.className)}</td><td>${esc(x.major)}</td>
+    <td>${x.minCredits}</td><td>${x.maxCredits}</td><td>${x.total}</td>
+    <td><button class="btn sm red" onclick="delStudent('${x.id}')">Xóa</button></td></tr>`).join('')
+    : '<tr><td colspan="8" class="empty">Chưa có sinh viên nào.</td></tr>';
+}
+
+function showResult(r, errBox, label) {
+  $(errBox).textContent = r.errors && r.errors.length ? r.errors.join('\n') : '';
+  if (r.added > 0) toast(true, `Đã thêm ${r.added} ${label}.`);
+  else toast(false, r.errors && r.errors.length ? 'Không thêm được. Xem lỗi bên dưới.' : 'Không có dòng nào để thêm.');
+}
+
+$('#addCourse').onclick = async () => {
+  const days = $$('.days input:checked').map(i => i.value).join(',');
+  const line = [clean($('#cCode').value), clean($('#cName').value), $('#cCred').value, clean($('#cLec').value), $('#cMax').value,
+    $('#cSeed').value, days, $('#cStart').value, $('#cEnd').value, $('#cType').value, dmy($('#cSD').value), dmy($('#cED').value)].join('|');
+  const r = await api('/api/admin/import-courses', {}, line);
+  showResult(r, '#cErr', 'môn học');
+  if (r.added > 0) { $('#cCode').value = ''; $('#cName').value = ''; await refresh(); }
+};
+$('#impCourses').onclick = async () => {
+  const r = await api('/api/admin/import-courses', {}, $('#cBulk').value);
+  showResult(r, '#cBulkErr', 'môn học'); if (r.added > 0) { $('#cBulk').value = ''; await refresh(); }
+};
+$('#addStudent').onclick = async () => {
+  const line = [clean($('#sId').value), clean($('#sName').value), clean($('#sClass').value), clean($('#sMajor').value), $('#sMax').value, $('#sMin').value].join('|');
+  const r = await api('/api/admin/import-students', {}, line);
+  showResult(r, '#sErr', 'sinh viên');
+  if (r.added > 0) { $('#sId').value = ''; $('#sName').value = ''; await refresh(); }
+};
+$('#impStudents').onclick = async () => {
+  const r = await api('/api/admin/import-students', {}, $('#sBulk').value);
+  showResult(r, '#sBulkErr', 'sinh viên'); if (r.added > 0) { $('#sBulk').value = ''; await refresh(); }
+};
+for (const [fileId, areaId] of [['cFile', 'cBulk'], ['sFile', 'sBulk']])
+  $('#' + fileId).onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => $('#' + areaId).value = t); };
+
+async function delCourse(code) {
+  if (!confirm(`Xóa môn ${code}? Môn này cũng bị gỡ khỏi phiếu đăng ký của sinh viên.`)) return;
+  const r = await api('/api/admin/delete-course', { code }); toast(r.ok, r.message); refresh();
+}
+async function delStudent(id) {
+  if (!confirm(`Xóa sinh viên ${id}?`)) return;
+  const r = await api('/api/admin/delete-student', { id }); toast(r.ok, r.message); refresh();
+}
+$('#reload').onclick = async () => { const r = await api('/api/admin/reload'); toast(r.ok, r.message); refresh(); };
+</script></body></html>
